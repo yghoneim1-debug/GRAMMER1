@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suhaila Pro | Pink Vibes Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary: #f472b6;
+            --secondary: #ec4899;
+            --bg-pink: #fdf2f8;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: #fdf2f8;
+            color: #1e293b;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* Animated Background */
+        .bg-animate {
+            background: linear-gradient(-45deg, #fdf2f8, #fbcfe8, #f9a8d4, #fdf2f8);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(244, 114, 182, 0.2);
+            border-radius: 32px;
+            box-shadow: 0 10px 30px -10px rgba(244, 114, 182, 0.3);
+        }
+
+        .sidebar-item.active {
+            background: #fdf2f8;
+            color: #db2777;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+            border-radius: 20px;
+        }
+
+        #sidebar {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .sidebar-collapsed #sidebar { width: 90px; }
+        .sidebar-collapsed #main-content { margin-left: 90px; }
+        .sidebar-collapsed .sidebar-text, .sidebar-collapsed .sidebar-footer { display: none; }
+
+        .choice-card {
+            background: white;
+            border: 2px solid #fce7f3;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .choice-card:hover:not(.locked) {
+            border-color: #f472b6;
+            transform: scale(1.02) translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(244, 114, 182, 0.3);
+        }
+
+        .choice-card.correct {
+            background: #d1fae5 !important;
+            border-color: #10b981 !important;
+            color: #065f46;
+        }
+
+        .choice-card.wrong {
+            background: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b;
+        }
+
+        .letter-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            background: #fdf2f8;
+            color: #f472b6;
+        }
+
+        .correct .letter-icon { background: #10b981; color: white; }
+        .wrong .letter-icon { background: #ef4444; color: white; }
+
+        .logo-bounce {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Timer Styles */
+        .timer-container {
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .timer-svg {
+            transform: rotate(-90deg);
+            width: 80px;
+            height: 80px;
+        }
+
+        .timer-circle-bg {
+            fill: none;
+            stroke: #fce7f3;
+            stroke-width: 6;
+        }
+
+        .timer-circle-progress {
+            fill: none;
+            stroke: #f472b6;
+            stroke-width: 6;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s linear, stroke 0.3s ease;
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: 900;
+            font-size: 1.25rem;
+            color: #db2777;
+        }
+
+        .timer-urgent {
+            stroke: #ef4444;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: rotate(-90deg) scale(1); }
+            50% { transform: rotate(-90deg) scale(1.05); }
+            100% { transform: rotate(-90deg) scale(1); }
+        }
+    </style>
+</head>
+<body class="p-0 m-0 bg-animate">
+
+    <div class="flex min-h-screen relative">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-80 bg-white border-r border-pink-100 flex flex-col fixed h-full z-50">
+            <div class="p-6 flex flex-col h-full">
+                <button onclick="toggleSidebar()" class="absolute -right-4 top-10 w-8 h-8 bg-pink-500 rounded-full flex items-center justify-center text-white border-4 border-white hover:bg-pink-400 transition-colors z-50">
+                    <span id="toggle-icon">◀</span>
+                </button>
+
+                <div class="flex items-center gap-4 mb-12 logo-bounce">
+                    <div class="w-14 h-14 min-w-[56px] bg-pink-500 rounded-2xl flex items-center justify-center shadow-lg shadow-pink-200">
+                        <svg viewBox="0 0 100 100" class="w-10 h-10 fill-white">
+                            <path d="M20,30 Q50,10 80,30 L80,70 Q50,90 20,70 Z M50,40 A10,10 0 1,1 50,60 A10,10 0 1,1 50,40" />
+                        </svg>
+                    </div>
+                    <div class="sidebar-text">
+                        <span class="text-2xl font-black tracking-tight text-slate-800 block leading-none">Suhaila<span class="text-pink-500">Pro</span></span>
+                        <span class="text-[10px] text-pink-400 uppercase tracking-widest font-bold">Queen of English</span>
+                    </div>
+                </div>
+
+                <nav class="space-y-2 flex-1">
+                    <div onclick="showTab('dashboard')" id="nav-dashboard" class="sidebar-item active p-4 flex items-center gap-4 cursor-pointer text-slate-500 font-bold hover:bg-pink-50 transition-all">
+                        <span class="text-xl">🏠</span> <span class="sidebar-text">Home Base</span>
+                    </div>
+                    <div onclick="showTab('quiz')" id="nav-quiz" class="sidebar-item p-4 flex items-center gap-4 cursor-pointer text-slate-500 font-bold hover:bg-pink-50 transition-all">
+                        <span class="text-xl">🎮</span> <span class="sidebar-text">Play Exam</span>
+                    </div>
+                    <div onclick="showTab('grammar')" id="nav-grammar" class="sidebar-item p-4 flex items-center gap-4 cursor-pointer text-slate-500 font-bold hover:bg-pink-50 transition-all">
+                        <span class="text-xl">📖</span> <span class="sidebar-text">Cheat Sheet</span>
+                    </div>
+                    <div onclick="showTab('settings')" id="nav-settings" class="sidebar-item p-4 flex items-center gap-4 cursor-pointer text-slate-500 font-bold hover:bg-pink-50 transition-all">
+                        <span class="text-xl">⚙️</span> <span class="sidebar-text">Settings</span>
+                    </div>
+                </nav>
+
+                <div class="sidebar-footer mt-auto pt-8 border-t border-pink-100">
+                    <div class="flex justify-between text-[10px] font-black text-pink-400 uppercase mb-2">
+                        <span>Your Vibe Level</span>
+                        <span id="sidebar-level">Lv 1</span>
+                    </div>
+                    <div class="w-full bg-pink-100 h-2 rounded-full overflow-hidden">
+                        <div id="sidebar-progress" class="bg-pink-500 h-full w-0 transition-all duration-700"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main id="main-content" class="flex-1 ml-80 p-8 lg:p-12 transition-all duration-300">
+            <header class="flex justify-between items-center mb-10">
+                <div>
+                    <h1 id="tab-title" class="text-4xl font-black text-slate-800">Grammar Vibes ✨</h1>
+                    <p class="text-pink-400 mt-1 font-bold">Let's crush these 50 questions!</p>
+                </div>
+                <div class="flex gap-4">
+                    <div class="glass-card px-6 py-3 flex items-center gap-6 bg-white/80">
+                        <div class="text-center">
+                            <span class="text-[10px] text-slate-400 uppercase font-black block">Points</span>
+                            <span class="text-pink-500 font-black text-2xl" id="header-score">0</span>
+                        </div>
+                        <div class="text-center">
+                            <span class="text-[10px] text-slate-400 uppercase font-black block">Fire</span>
+                            <span class="text-orange-500 font-black text-2xl" id="header-streak">🔥 0</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard -->
+            <div id="dashboard-tab" class="tab-content block">
+                <div class="grid grid-cols-12 gap-6">
+                    <div class="col-span-12 glass-card p-10 bg-white/90">
+                        <h2 class="text-2xl font-black text-slate-800 mb-8 flex items-center gap-3">🚀 Your Progress Journey</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div class="bg-pink-50 p-6 rounded-3xl border border-pink-100">
+                                <span class="text-pink-400 text-[10px] font-black uppercase">Questions Done</span>
+                                <p class="text-4xl font-black text-slate-800" id="stat-completed">0 / 50</p>
+                            </div>
+                            <div class="bg-emerald-50 p-6 rounded-3xl border border-emerald-100">
+                                <span class="text-emerald-500 text-[10px] font-black uppercase">Accuracy Rate</span>
+                                <p class="text-4xl font-black text-emerald-600" id="stat-accuracy">0%</p>
+                            </div>
+                            <div class="bg-orange-50 p-6 rounded-3xl border border-orange-100">
+                                <span class="text-orange-500 text-[10px] font-black uppercase">Longest Streak</span>
+                                <p class="text-4xl font-black text-orange-600" id="stat-streak">0</p>
+                            </div>
+                            <div class="bg-indigo-50 p-6 rounded-3xl border border-indigo-100">
+                                <span class="text-indigo-500 text-[10px] font-black uppercase">Grammar Rank</span>
+                                <p class="text-4xl font-black text-indigo-600" id="stat-rank">Noob</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz -->
+            <div id="quiz-tab" class="tab-content hidden">
+                <div class="max-w-4xl mx-auto">
+                    <div class="mb-6 flex justify-between items-end">
+                        <div class="flex-1">
+                            <span class="text-pink-500 font-black uppercase text-xs" id="question-number">Question 1 of 50</span>
+                            <div class="w-full h-3 bg-white rounded-full border border-pink-100 overflow-hidden shadow-sm mt-2">
+                                <div id="quiz-progress" class="bg-pink-500 h-full w-0 transition-all duration-500"></div>
+                            </div>
+                        </div>
+                        <div class="ml-8">
+                            <div class="timer-container">
+                                <svg class="timer-svg">
+                                    <circle class="timer-circle-bg" cx="40" cy="40" r="34"></circle>
+                                    <circle id="timer-bar" class="timer-circle-progress" cx="40" cy="40" r="34" stroke-dasharray="213.6" stroke-dashoffset="0"></circle>
+                                </svg>
+                                <div id="timer-text" class="timer-text">20</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-10 bg-white/95 min-h-[450px] relative">
+                        <h2 id="question-text" class="text-2xl font-bold text-slate-800 leading-relaxed mb-10">Loading question...</h2>
+                        <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                        <div class="mt-12 flex justify-between items-center">
+                            <p id="feedback-text" class="font-bold text-pink-500 italic"></p>
+                            <button id="next-btn" class="hidden bg-pink-500 hover:bg-pink-400 text-white px-10 py-4 rounded-2xl font-black shadow-lg" onclick="nextQuestion()">Next One! ➔</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other tabs omitted for brevity, same as previous -->
+            <div id="grammar-tab" class="tab-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="grammar-container"></div>
+            </div>
+
+            <div id="settings-tab" class="tab-content hidden">
+                <div class="max-w-2xl mx-auto glass-card p-10 bg-white/90">
+                    <h2 class="text-2xl font-black mb-8">App Settings</h2>
+                    <div class="space-y-6">
+                        <div class="flex justify-between items-center p-4 bg-pink-50 rounded-2xl">
+                            <div>
+                                <p class="font-bold">Music & Sound</p>
+                                <p class="text-xs text-slate-500">Play cool sounds when answering</p>
+                            </div>
+                            <input type="checkbox" checked class="w-6 h-6 accent-pink-500">
+                        </div>
+                        <div class="flex justify-between items-center p-4 bg-pink-50 rounded-2xl">
+                            <div>
+                                <p class="font-bold">Animations</p>
+                                <p class="text-xs text-slate-500">Toggle the moving background</p>
+                            </div>
+                            <input type="checkbox" checked onchange="document.body.classList.toggle('bg-animate')" class="w-6 h-6 accent-pink-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let state = { currentIndex: 0, score: 0, streak: 0, bestStreak: 0, correctCount: 0, totalAnswered: 0, isLocked: false };
+        let timerInterval;
+        const TIME_LIMIT = 20;
+
+        const questions = [
+            { q: "................. the party, I met an old friend.", a: "During", o: ["When", "During", "While", "As"] },
+            { q: "I ................ spicy food.", a: "am not used to", o: ["don’t use to", "didn’t use to", "am not used to", "wasn’t used for"] },
+            { q: "Many people used to live in this isolated area, but now they ................ .", a: "don’t", o: ["aren’t", "didn’t", "don’t", "weren’t"] },
+            { q: "The writer published his new novel last month. He ................ the last two years writing it.", a: "spent", o: ["spent", "has spent", "was spent", "was spending"] },
+            { q: "As the child was running after the cat, he ................ a hard rock and injured his leg.", a: "hit", o: ["hits", "hit", "was hitting", "has hit"] },
+            { q: "When I was a boy, I ................ my relatives every now and then.", a: "visited", o: ["visit", "visited", "have visited", "visits"] },
+            { q: "Hasnaa ................ such hard work, she is always lazy.", a: "isn’t used to", o: ["is used to", "used to", "isn’t used to", "didn’t use to"] },
+            { q: "................ the singing rehearsal, one of the musicians fainted.", a: "During", o: ["When", "While", "During", "As soon as"] },
+            { q: "My mother no longer ................ a lot as she used to do.", a: "travels", o: ["travel", "traveled", "was traveling", "travels"] },
+            { q: "My brother ................ the money he needed.", a: "was given", o: ["gave", "didn’t give", "give", "was given"] },
+            { q: "While the house ................, I slept in the garden.", a: "was being cleaned", o: ["was cleaning", "was being cleaned", "was clean", "is cleaning"] },
+            { q: "All day yesterday, we were discussing the new project and ................ a good time as well.", a: "having", o: ["having", "had", "have", "being having"] },
+            { q: "They were discussing the project when the manager ................ the room.", a: "entered", o: ["was entering", "have entered", "entered", "will enter"] },
+            { q: "The thief ................ while stealing money from the bank.", a: "was arrested", o: ["arrested", "was arresting", "was arrested", "has been arrested"] },
+            { q: "While ................ by his mother, the baby gave a loud cry.", a: "being dressed", o: ["dressed", "been dressed", "was dressed", "being dressed"] },
+            { q: "................ the accident, I phoned the police at once.", a: "When I saw", o: ["After I see", "Before I saw", "Before seeing", "When I saw"] },
+            { q: "Huda ................ an email to her friend yesterday.", a: "sent", o: ["has sent", "was sent", "sent", "was sending"] },
+            { q: "While Hazem ................ his car, it started to rain.", a: "was driving", o: ["drives", "driving", "drove", "was driving"] },
+            { q: "While she was doing her homework, I ................ with my friends.", a: "was chatting", o: ["had chatted", "was chatted", "was chatting", "chatting"] },
+            { q: "She ................ early. It was her habit.", a: "used to sleep", o: ["used to sleep", "Is used to sleeping", "uses to sleep", "never used to sleeping"] },
+            { q: "When she was a little girl, she often ................ early to be healthy.", a: "slept", o: ["slept", "sleeps", "has slept", "sleeping"] },
+            { q: "She last played a tennis match ................ she was ten.", a: "when", o: ["since", "for", "when", "ago"] },
+            { q: "When ................ this school built?", a: "was", o: ["does", "has", "did", "was"] },
+            { q: "Between seven and eight yesterday, I ................ the match on TV.", a: "was watching", o: ["had watched", "was watching", "watch", "watching"] },
+            { q: "I’d rather he ................ the report today instead of tomorrow.", a: "finished", o: ["finished", "finishing", "was finished", "didn’t finish"] },
+            { q: "Did you see that ? The car …………………by the helicopter .", a: "was being chased", o: ["was chasing", "was being chased", "will be chased", "has been chased"] },
+            { q: "How fast ………………when the accident happened ?", a: "were you driving", o: ["did you drive", "were you driving", "had you driven", "have you driven"] },
+            { q: "The television was on , but nobody ……………………it .", a: "was watching", o: ["is watching", "was watching", "has watched", "was watched"] },
+            { q: "We were sitting in the garden when it suddenly …………………to rain .", a: "started", o: ["was starting", "started", "had started", "has started"] },
+            { q: "I no longer sleep late as I ………………when I was still a young man .", a: "used to", o: ["am used", "am used to", "used", "used to"] },
+            { q: "Our lunch …………………while I was doing my school homework .", a: "was being prepared", o: ["was preparing", "was being prepared", "is prepared", "has been prepared"] },
+            { q: "While I was driving along this morning , I ………………about what they had said .", a: "was thinking", o: ["was thinking", "thought", "had thought", "am thinking"] },
+            { q: "I never ………………to play any musical instrument as a child .", a: "learnt", o: ["was learned", "learnt", "have learnt", "was learning"] },
+            { q: "I had a sudden idea ………………I was stuck in traffic .", a: "when", o: ["during", "until", "when", "if"] },
+            { q: "My mother ………ill when I visited her . So I asked her to visit her doctor .", a: "seemed", o: ["was seeming", "seemed", "seems", "has seemed"] },
+            { q: "Working till 10 p.m isn't a problem .I ………………late. I did it in my last job, too.", a: "am used to finishing", o: ["am used to finishing", "used to finish", "used to be finishing", "have used to finish"] },
+            { q: "…………………the match , I heard a noise outside .", a: "During", o: ["While", "During", "Just as", "Having"] },
+            { q: "……………………my study in Oxford , I visited many attractions in London .", a: "During", o: ["As", "While", "When", "During"] },
+            { q: "Amr was doing a scientific experiment ……………Ahmed came to see him .", a: "when", o: ["while", "when", "after", "as"] },
+            { q: "The earthquake ………………in 1992 and caused a lot of damage .", a: "happened", o: ["was happened", "happened", "was happening", "has happened"] },
+            { q: "At quarter to ten, I …………………home with some of my friends .", a: "was walking", o: ["walked", "was walking", "was walked", "is walking"] },
+            { q: "My brother ……………………all week . He was very tired .", a: "was travelling", o: ["was travelling", "travels", "has travelled", "is traveling"] },
+            { q: "He was sleeping, but he ………………up when the doorbell rang .", a: "got", o: ["gets", "has got", "got", "was getting"] },
+            { q: "When Mona………to come immediately , she left her toys and helped her mother.", a: "was asked", o: ["asked", "was asking", "was asked", "had asked"] },
+            { q: "While the dinner ……………………, we were watching the new film .", a: "was being made", o: ["was making", "was being made", "was been made", "is made"] },
+            { q: "I ………………what time it was as I wasn't wearing a watch .", a: "didn't know", o: ["didn't know", "wasn't knowing", "am not knowing", "haven't known"] },
+            { q: "At 7 a.m yesterday, my mother …………………our breakfast .", a: "was preparing", o: ["preparing", "was preparing", "will prepare", "prepared"] },
+            { q: "Dalia couldn't see us passing her because she ………………on her work .", a: "was concentrating", o: ["concentrated", "was concentrating", "had concentrated", "would concentrate"] },
+            { q: "For a long time yesterday , my father ……………………in his office .", a: "was working", o: ["working", "has worked", "worked", "was working"] },
+            { q: "………………hearing the bad news , I hurried to tell my family.", a: "On", o: ["Before", "While", "Having", "On"] }
+        ];
+
+        const AudioFX = {
+            ctx: null, init() { if(!this.ctx) this.ctx = new(window.AudioContext||window.webkitAudioContext)(); },
+            playCorrect() { this.init(); let o=this.ctx.createOscillator(),g=this.ctx.createGain(); o.type='sine'; o.frequency.setValueAtTime(600,this.ctx.currentTime); g.gain.setValueAtTime(0.1,this.ctx.currentTime); o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime+0.2); },
+            playWrong() { this.init(); let o=this.ctx.createOscillator(),g=this.ctx.createGain(); o.type='square'; o.frequency.setValueAtTime(150,this.ctx.currentTime); g.gain.setValueAtTime(0.05,this.ctx.currentTime); o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime+0.3); }
+        };
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            let timeLeft = TIME_LIMIT;
+            const bar = document.getElementById('timer-bar');
+            const text = document.getElementById('timer-text');
+            const circumference = 213.6;
+
+            bar.classList.remove('timer-urgent');
+            bar.style.strokeDashoffset = 0;
+            text.innerText = timeLeft;
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                text.innerText = timeLeft;
+                
+                let offset = circumference - (timeLeft / TIME_LIMIT) * circumference;
+                bar.style.strokeDashoffset = offset;
+
+                if (timeLeft <= 5) bar.classList.add('timer-urgent');
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleChoice(null, "TIMED_OUT");
+                }
+            }, 1000);
+        }
+
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+            document.getElementById('toggle-icon').innerText = document.body.classList.contains('sidebar-collapsed') ? '▶' : '◀';
+        }
+
+        function showTab(id) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+            document.getElementById(id + '-tab').classList.remove('hidden');
+            document.getElementById('nav-' + id).classList.add('active');
+            if (id === 'quiz' && state.totalAnswered === 0) loadQuestion();
+            if (id === 'grammar') renderGrammar();
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('header-score').innerText = state.score;
+            document.getElementById('header-streak').innerText = `🔥 ${state.streak}`;
+            document.getElementById('stat-completed').innerText = `${state.totalAnswered} / ${questions.length}`;
+            document.getElementById('stat-streak').innerText = state.bestStreak;
+            const acc = state.totalAnswered === 0 ? 0 : Math.round((state.correctCount / state.totalAnswered) * 100);
+            document.getElementById('stat-accuracy').innerText = acc + '%';
+            const level = Math.floor(state.score / 200) + 1;
+            document.getElementById('sidebar-level').innerText = `Lv ${level}`;
+            document.getElementById('sidebar-progress').style.width = ((state.score % 200) / 2) + '%';
+        }
+
+        function loadQuestion() {
+            state.isLocked = false;
+            const q = questions[state.currentIndex];
+            document.getElementById('question-number').innerText = `Question ${state.currentIndex + 1} of ${questions.length}`;
+            document.getElementById('quiz-progress').style.width = ((state.currentIndex / questions.length) * 100) + '%';
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('feedback-text').innerText = "";
+            
+            const container = document.getElementById('options-grid');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            q.o.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = "choice-card p-6 rounded-3xl font-bold text-lg";
+                div.innerHTML = `<div class="letter-icon">${letters[i]}</div><div class="flex-1">${opt}</div>`;
+                div.onclick = () => handleChoice(div, opt);
+                container.appendChild(div);
+            });
+            startTimer();
+        }
+
+        function handleChoice(element, choice) {
+            if (state.isLocked) return;
+            state.isLocked = true;
+            clearInterval(timerInterval);
+            state.totalAnswered++;
+            
+            const correct = questions[state.currentIndex].a;
+            const isCorrect = (choice === correct);
+            
+            document.querySelectorAll('.choice-card').forEach(card => {
+                card.classList.add('locked');
+                if (card.querySelector('.flex-1').innerText === correct) card.classList.add('correct');
+            });
+            
+            const feedback = document.getElementById('feedback-text');
+            if (isCorrect) {
+                AudioFX.playCorrect();
+                state.score += 25; state.streak++; state.correctCount++;
+                feedback.innerText = "Yass Queen! Correct! ✨";
+                if(element) element.classList.add('correct');
+            } else {
+                AudioFX.playWrong();
+                state.streak = 0;
+                feedback.innerText = choice === "TIMED_OUT" ? "Too slow! Time ran out ⏰" : "Oopsie! Not that one... 🙊";
+                if(element) element.classList.add('wrong');
+            }
+            
+            if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+            document.getElementById('next-btn').classList.remove('hidden');
+            updateUI();
+        }
+
+        function nextQuestion() {
+            state.currentIndex++;
+            if (state.currentIndex < questions.length) loadQuestion();
+            else { alert(`Slay! You finished!`); showTab('dashboard'); }
+        }
+
+        function renderGrammar() {
+            const rules = [
+                { t: "Past Habits", r: "used to + verb", d: "Things you did before but stopped.", e: "I used to play with dolls." },
+                { t: "Current Habits", r: "be used to + -ing", d: "Things you are okay with now.", e: "I am used to waking up early." },
+                { t: "The Big 'During'", r: "During + Noun", d: "Use it for events, not sentences.", e: "During the movie..." },
+                { t: "Passive Past", r: "was being + p.p", d: "Something was happening TO something else.", e: "Dinner was being made." }
+            ];
+            const container = document.getElementById('grammar-container');
+            container.innerHTML = rules.map(rule => `
+                <div class="glass-card p-8 bg-white/95">
+                    <h3 class="text-xl font-black text-pink-500 mb-2">${rule.t}</h3>
+                    <p class="text-xs font-black uppercase text-slate-400 mb-4">${rule.r}</p>
+                    <p class="text-slate-600 mb-4">${rule.d}</p>
+                    <div class="p-3 bg-pink-50 rounded-xl italic text-pink-600">"${rule.e}"</div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = () => updateUI();
+    </script>
+</body>
+</html>
